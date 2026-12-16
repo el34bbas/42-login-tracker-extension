@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>42 Login Tracker</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { width: 240px; margin: 12px; font: 14px system-ui, sans-serif; }
+    label { display: block; margin-bottom: 4px; }
+    input { box-sizing: border-box; width: 100%; margin-bottom: 8px; padding: 6px; font: inherit; }
+    button { padding: 6px 12px; font: inherit; }
+  </style>
+</head>
+<body>
+  <form>
+    <label for="login">42 login to track</label>
+    <input id="login" required pattern="[\w\-]+" title="Letters, digits, - and _" autofocus spellcheck="false">
+    <label for="uid">42 API app UID</label>
+    <input id="uid" required autocomplete="off" spellcheck="false">
+    <label for="secret">42 API app secret</label>
+    <input id="secret" type="password" required autocomplete="off">
+    <button>Track</button>
+    <button type="button" id="stop">Stop</button>
+  </form>
+  <p id="status" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>
