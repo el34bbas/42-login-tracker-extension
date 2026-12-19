@@ -12,21 +12,24 @@ Based on the terminal tool [42-login-tracker](https://github.com/jbelkerf/42-log
 
 ## Use
 
-1. On 42 intra, go to **Settings → API → Register a new app**. Any valid redirect URI works (e.g. `http://localhost`), and the default public scope is enough.
-2. Click the extension icon, enter the 42 login to track and your app's UID and secret, then click **Track**.
+1. Sign in to [42 intra](https://profile.intra.42.fr) in the same browser.
+2. Click the extension icon, enter the 42 login to track, then click **Track**.
+3. To see how many hours that user has left this month, enter a monthly target. A month runs from the 28th to the 27th.
+4. When you lock a 42 computer, click **I just locked my 42 screen** to count down the 30 minutes until it logs you out. 42 doesn't share when a screen is locked, so the extension can't start this by itself.
+
+If your 42 session expires, the extension asks you to sign in again, then carries on.
 
 It checks every 30 seconds (the browser's minimum) and only while the browser is open.
 
 ## Privacy
 
-- The extension stores the login you track, that user's last known location, and your API UID and secret in your browser profile. The secret is not encrypted.
-- It only contacts `api.intra.42.fr`. Nothing is sent to the developer or anyone else, and there are no analytics.
+- The extension stores the login you track, your monthly target, when you last clicked the lock button, and that user's last known location in your browser profile.
+- It uses your browser's 42 session to load profiles. It never sees your password and does not read or store your cookies.
+- It only contacts `profile.intra.42.fr` and `translate.intra.42.fr`. Nothing is sent to the developer or anyone else, and there are no analytics.
 - **Stop** deletes the tracked user's location. Uninstalling the extension deletes everything.
-
-Never commit or share your API secret.
 
 ## Test
 
 ```sh
-node background.test.js
+node --test
 ```

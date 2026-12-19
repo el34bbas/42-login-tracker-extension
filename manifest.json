@@ -5,7 +5,7 @@
   "description": "Notifies you when a 42 user logs in or out.",
   "minimum_chrome_version": "120",
   "permissions": ["alarms", "notifications", "storage"],
-  "host_permissions": ["https://api.intra.42.fr/*"],
+  "host_permissions": ["https://profile.intra.42.fr/*", "https://translate.intra.42.fr/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html" },
   "icons": { "128": "icon.png" }
