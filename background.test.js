@@ -52,6 +52,23 @@ test("notifies on the first check and on changes only", async () => {
   assert.deepStrictEqual(await ctx.chrome.storage.local.get(["location", "status"]), { location: null, status: "" });
 });
 
+test("a login starts the auto-logout countdown and a logout clears it", async () => {
+  let location = "c1r2s3";
+  const { ctx } = load(() => [200, location]);
+  const countFrom = async () => (await ctx.chrome.storage.local.get("countFrom")).countFrom;
+  await ctx.track("bob");
+  assert.strictEqual(await countFrom(), undefined); // already logged in, since an unknown time
+  location = null;
+  await ctx.check();
+  assert.strictEqual(await countFrom(), null);
+  location = "c1r2s3";
+  await ctx.check();
+  const start = await countFrom();
+  assert.ok(Math.abs(Date.now() - start) < 5000);
+  await ctx.check();
+  assert.strictEqual(await countFrom(), start); // not restarted while still logged in
+});
+
 test("a 42 error is not reported as a logout", async () => {
   let reply = [200, "c1r2s3"];
   const { ctx, notes } = load(() => reply);

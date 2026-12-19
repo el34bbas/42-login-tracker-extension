@@ -12,8 +12,8 @@
     :focus-visible { outline: 2px solid #ffd25e; outline-offset: 2px; }
 
     button { height: 34px; border: 0; border-radius: 4px; background: #fff; color: #0a1a33; font: inherit; font-weight: 700; cursor: pointer; }
-    #lock { width: 100%; margin: 10px 0 14px; background: #ffd25e; }
-    #stop { border: 1px solid #6f8fc0; background: none; color: #fff; }
+    #lock { background: #ffd25e; }
+    #stop, #clear { border: 1px solid #6f8fc0; background: none; color: #fff; }
     button:disabled { opacity: 0.5; cursor: default; }
 
     #clock { display: flex; justify-content: space-between; text-align: center; font-weight: 700; }
@@ -27,7 +27,7 @@
     dt { color: #b9c9e2; overflow-wrap: anywhere; }
     dd { flex: none; margin: 0; color: #ffd25e; font-weight: 700; }
 
-    form { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; margin: 14px 0; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; margin: 14px 0; }
     label { display: block; margin-bottom: 4px; color: #d5e0f1; }
     input { box-sizing: border-box; width: 100%; height: 34px; padding: 0 10px; border: 1px solid #6f8fc0; border-radius: 4px; background: #0a1a33; color: #fff; font: inherit; }
     ::placeholder { color: #b9c9e2; }
@@ -37,7 +37,10 @@
 <body>
   <h1 id="clock-title"></h1>
   <div id="clock" role="timer"><b></b><b></b><i></i><b></b><b></b></div>
-  <button type="button" id="lock"></button>
+  <div class="pair">
+    <button type="button" id="lock">I locked my screen</button>
+    <button type="button" id="clear">Clear</button>
+  </div>
   <div role="status">
     <dl>
       <div><dt id="who"></dt><dd id="seat"></dd></div>
@@ -45,7 +48,7 @@
       <div><dt>Left by the 27th</dt><dd id="left"></dd></div>
     </dl>
   </div>
-  <form>
+  <form class="pair">
     <div>
       <label for="login">42 login</label>
       <input id="login" required pattern="[\w\-]+" title="Letters, digits, - and _" autofocus spellcheck="false">

@@ -21,8 +21,8 @@ function targetText(minutes, goal) {
 }
 
 // 42 logs a computer out 30 minutes after its screen is locked.
-function logoutLeft(lockedAt, now) {
-  return Math.ceil((lockedAt + 30 * 60 * 1000 - now) / 1000); // seconds
+function logoutLeft(countFrom, now) {
+  return Math.ceil((countFrom + 30 * 60 * 1000 - now) / 1000); // seconds
 }
 
 // Always 5 characters, one for each tile of the clock.

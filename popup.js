@@ -1,6 +1,7 @@
 const form = document.querySelector("form");
 const stopButton = document.getElementById("stop");
 const lockButton = document.getElementById("lock");
+const clearButton = document.getElementById("clear");
 const clock = document.getElementById("clock");
 let month = {}; // { user, minutes }, with no minutes if 42 didn't give them
 
@@ -38,25 +39,19 @@ async function loadMonth() {
   render();
 }
 
-async function secondsLeft() {
-  const { lockedAt } = await chrome.storage.local.get("lockedAt");
-  return lockedAt ? logoutLeft(lockedAt, Date.now()) : null;
-}
-
 async function renderLogout() {
-  const left = await secondsLeft();
+  const { countFrom } = await chrome.storage.local.get("countFrom");
+  const left = countFrom ? logoutLeft(countFrom, Date.now()) : null;
   const text = clockText(left);
   show("clock-title", left !== null && left <= 0 ? "Auto-logout time has passed" : "Auto-logout in");
-  show("lock", left > 0 ? "I unlocked it" : "I just locked my 42 screen");
   clock.ariaLabel = text;
   [...clock.children].forEach((tile, i) => (tile.textContent = text[i]));
+  clearButton.disabled = left === null;
 }
 
-// 42 doesn't share when a screen is locked, so the user has to say it.
-lockButton.addEventListener("click", async () => {
-  await chrome.storage.local.set({ lockedAt: (await secondsLeft()) > 0 ? null : Date.now() });
-  renderLogout();
-});
+// 42 doesn't share when a screen is locked, so the user has to say it. A new login also starts the countdown, in background.js.
+lockButton.addEventListener("click", () => chrome.storage.local.set({ countFrom: Date.now() }));
+clearButton.addEventListener("click", () => chrome.storage.local.set({ countFrom: null }));
 
 // Save while typing: Chrome closes the popup when the user clicks outside it.
 form.addEventListener("input", () =>
@@ -68,6 +63,7 @@ form.addEventListener("submit", (e) => {
 stopButton.addEventListener("click", () => chrome.runtime.sendMessage({}));
 chrome.storage.onChanged.addListener((changes) => {
   render();
+  renderLogout();
   if (changes.user?.newValue) loadMonth();
 });
 

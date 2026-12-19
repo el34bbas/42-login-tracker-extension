@@ -42,7 +42,12 @@ async function check() {
 
   const location = data.location ?? null;
   // No stored location on the first check, so Track always confirms the current state.
-  if (location !== old.location) notify(location ? `${user} is logged in at ${location}` : `${user} is logged out`);
+  if (location !== old.location) {
+    notify(location ? `${user} is logged in at ${location}` : `${user} is logged out`);
+    // A login starts the auto-logout countdown and a logout clears it, except on the first check: that login may be old.
+    // shortcut: a login missed while the browser was closed counts from when it is seen, store the last check time if that matters.
+    if (old.location !== undefined) await store.set({ countFrom: location ? Date.now() : null });
+  }
   await store.set({ location, status: "" }); // the popup shows the location when there is no message
 }
 

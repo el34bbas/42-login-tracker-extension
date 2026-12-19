@@ -30,7 +30,7 @@ test("shows the time left until the target", () => {
   assert.strictEqual(ctx.targetText(7200, "120"), "target reached");
 });
 
-test("counts down 30 minutes from the lock", () => {
+test("counts down 30 minutes", () => {
   const text = (seconds) => ctx.clockText(ctx.logoutLeft(1000, 1000 + seconds * 1000));
   assert.strictEqual(text(0), "30:00");
   assert.strictEqual(text(470.5), "22:10");
