@@ -1,3 +1,5 @@
+importScripts("time.js");
+
 const SIGNED_OUT = "Sign in at profile.intra.42.fr to resume tracking.";
 
 const store = chrome.storage.local;
@@ -68,6 +70,20 @@ async function track(user) {
   await schedule(); // last, because check() stops on an unknown user
 }
 
+let ticker;
+
+// Shows the auto-logout countdown on the toolbar icon. Calling chrome.action every second also keeps this worker awake until it ends.
+async function renderBadge() {
+  const { countFrom } = await store.get("countFrom");
+  const left = countFrom ? logoutLeft(countFrom, Date.now()) : 0;
+  await chrome.action.setBadgeText({ text: left > 0 ? badgeText(left) : "" });
+  if (left > 0) ticker ??= setInterval(renderBadge, 1000);
+  else {
+    clearInterval(ticker);
+    ticker = undefined;
+  }
+}
+
 chrome.runtime.onMessage.addListener(({ user }) => {
   user ? track(user) : stop();
 });
@@ -77,3 +93,6 @@ chrome.runtime.onStartup.addListener(schedule);
 chrome.runtime.onInstalled.addListener(schedule);
 // Earlier versions stored a 42 API key, which is no longer used.
 chrome.runtime.onInstalled.addListener(() => store.remove(["uid", "secret"]));
+chrome.storage.onChanged.addListener((changes) => changes.countFrom && renderBadge());
+chrome.action.setBadgeBackgroundColor({ color: "#e53935" });
+renderBadge(); // the worker restarts on any event, like the next alarm, so a running countdown resumes

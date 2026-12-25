@@ -31,3 +31,8 @@ function clockText(left) {
   const seconds = Math.max(left, 0);
   return [seconds / 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
 }
+
+// Chrome's badge fits about 4 characters, like "29m" or "9:59".
+function badgeText(left) {
+  return left >= 600 ? `${Math.floor(left / 60)}m` : clockText(left).slice(1);
+}

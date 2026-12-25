@@ -19,7 +19,12 @@ function load(intra) {
   const listener = { addListener() {} };
   const notes = [];
   const alarms = new Set();
+  const badge = {};
+  const run = (file) => vm.runInContext(fs.readFileSync(path.join(__dirname, file), "utf8"), ctx);
   const ctx = vm.createContext({
+    importScripts: run,
+    setInterval: () => 1,
+    clearInterval() {},
     fetch: async () => {
       const reply = intra();
       if (!reply) return { type: "opaqueredirect", status: 0, ok: false };
@@ -27,14 +32,15 @@ function load(intra) {
       return { status, ok: status === 200, json: async () => ({ location }) };
     },
     chrome: {
-      storage: { local: area() },
+      storage: { local: area(), onChanged: listener },
+      action: { setBadgeText: async ({ text }) => (badge.text = text), setBadgeBackgroundColor() {} },
       notifications: { create: (n) => notes.push(n.message) },
       alarms: { create: async (n) => alarms.add(n), clear: async (n) => alarms.delete(n), onAlarm: listener },
       runtime: { onMessage: listener, onStartup: listener, onInstalled: listener },
     },
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "background.js"), "utf8"), ctx);
-  return { ctx, notes, alarms };
+  run("background.js");
+  return { ctx, notes, alarms, badge };
 }
 
 test("notifies on the first check and on changes only", async () => {
@@ -100,4 +106,14 @@ test("an unknown user stops the tracking", async () => {
   await ctx.track("nobody");
   assert.ok(!alarms.has("check"));
   assert.match((await ctx.chrome.storage.local.get("status")).status, /not found/);
+});
+
+test("the badge shows the countdown and clears when it ends", async () => {
+  const { ctx, badge } = load(() => [200, null]);
+  await ctx.chrome.storage.local.set({ countFrom: Date.now() - 29 * 60 * 1000 - 45 * 1000 });
+  await ctx.renderBadge();
+  assert.strictEqual(badge.text, "0:15");
+  await ctx.chrome.storage.local.set({ countFrom: Date.now() - 31 * 60 * 1000 });
+  await ctx.renderBadge();
+  assert.strictEqual(badge.text, "");
 });

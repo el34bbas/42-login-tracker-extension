@@ -38,3 +38,10 @@ test("counts down 30 minutes", () => {
   assert.strictEqual(text(2000), "00:00");
   assert.strictEqual(ctx.clockText(null), "--:--");
 });
+
+test("the badge fits 4 characters", () => {
+  assert.strictEqual(ctx.badgeText(1799), "29m");
+  assert.strictEqual(ctx.badgeText(600), "10m");
+  assert.strictEqual(ctx.badgeText(599), "9:59");
+  assert.strictEqual(ctx.badgeText(15), "0:15");
+});
